@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>cat my eswb ♥︎ giveaway</title>
-<meta name="description" content="giveaway for #3901UnderTheMistletoe · cat my eswb 50 set รอบส่งไปรษณีย์">
+<meta name="description" content="giveaway for #3901UnderTheMistletoe · cat my eswb 100 set รอบส่งไปรษณีย์">
 <meta name="theme-color" content="#221d13">
 <meta property="og:title" content="cat my eswb ♥︎ giveaway">
-<meta property="og:description" content="giveaway for #3901UnderTheMistletoe · 50 set รอบส่งไปรษณีย์">
+<meta property="og:description" content="giveaway for #3901UnderTheMistletoe · 100 set รอบส่งไปรษณีย์">
 <meta property="og:image" content="img/share.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;600;700&family=Sriracha&family=Yesteryear&display=swap" rel="stylesheet">
@@ -80,7 +80,7 @@ a:focus-visible{outline:3px solid var(--bow);outline-offset:3px}
   <section class="about">
     <a class="tape" href="https://x.com/hashtag/3901UnderTheMistletoe" target="_blank" rel="noopener">giveaway for #3901UnderTheMistletoe</a>
     <h1>cat my eswb ♥︎</h1>
-    <p class="lead">50 set · รอบส่งไปรษณีย์</p>
+    <p class="lead">100 set · รอบส่งไปรษณีย์</p>
     <img class="photo" src="img/cards.webp" width="930" height="930" alt="postcard และ photocard ของจริงวางบนโต๊ะ">
     <p class="cap">postcard, photocard</p>
   </section>
@@ -99,6 +99,11 @@ a:focus-visible{outline:3px solid var(--bow);outline-offset:3px}
         <input id="q" type="text" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="qErr">
         <p class="err" id="qErr"></p>
       </div>
+    <div class="field">
+      <label for="qty">จำนวน set</label>
+      <input id="qty" type="text" inputmode="numeric" maxlength="3" value="1" autocomplete="off" aria-describedby="qtyErr">
+      <p class="err" id="qtyErr"></p>
+    </div>
     <div class="field">
       <label for="name">ชื่อผู้รับ</label>
       <input id="name" type="text" maxlength="80" autocomplete="name" aria-describedby="nameErr">
@@ -166,7 +171,7 @@ const setErr=(k,m)=>{$(k+"Err").textContent=m;$(k).setAttribute("aria-invalid",!
 const amount=()=>{const s=$("amount").value.replace(/[,\s฿]/g,"");return /^\d+(\.\d{1,2})?$/.test(s)?+s:NaN};
 const localNow=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const id=newId();
-let slip="",reading=0,busy=false;
+let left=0,slip="",reading=0,busy=false;
 
 $("ship").textContent=SHIP+" บาท";
 $("no").textContent=BANK.no;$("owner").textContent=BANK.bank+" · "+BANK.owner;
@@ -182,8 +187,8 @@ async function load(){
   try{
     const j=await post({action:"gaw"});
     if(!j.ok||!Number.isInteger(j.left))throw new Error(j.reason);
-    if(j.left<1)return end("ครบ 50 set แล้วค่ะ","ขอบคุณทุกคนมากน้า ตอนนี้ปิดรับแล้ว ไม่ต้องโอนเพิ่มนะคะ",{pair:true});
-    $("left").textContent=`เหลืออีก ${j.left} set · 1 account ต่อ 1 set`;
+    if(j.left<1)return end("ครบ 100 set แล้วค่ะ","ขอบคุณทุกคนมากน้า ตอนนี้ปิดรับแล้ว ไม่ต้องโอนเพิ่มนะคะ",{pair:true});
+    $("left").textContent=`เหลืออีก ${j.left} set`;left=j.left;
     $("time").max=localNow();$("end").hidden=true;$("send").hidden=false;
   }catch(e){end("ยังเช็กจำนวนไม่ได้","เช็กเน็ตแล้วลองอีกครั้งน้า อย่าเพิ่งโอนก่อนเห็นฟอร์มนะคะ",{again:true})}
 }
@@ -216,12 +221,14 @@ const drop=$("drop");
 drop.addEventListener("drop",e=>takeSlip(e.dataTransfer.files[0]));
 ["name","phone","address","amount","time"].forEach(k=>$(k).addEventListener("input",()=>setErr(k,"")));
 
-$("q").addEventListener("input",()=>setErr("q",""));
+["q","qty"].forEach(k=>$(k).addEventListener("input",()=>setErr(k,"")));
 
 $("send").addEventListener("submit",async e=>{
   e.preventDefault();if(busy)return;
   const q=$("q").value.trim().replace(/^@\s*/,""),name=$("name").value.trim(),phone=$("phone").value.replace(/[\s().-]/g,"").replace(/^\+66/,"0"),address=$("address").value.trim(),a=amount(),time=$("time").value;
   setErr("q",!q?"ใส่ชื่อ account X ก่อนน้า":/^\w{1,15}$/.test(q)?"":"ใส่เป็น @username เช่น @3901Mistletoe น้า");
+  const qty=/^\d+$/.test($("qty").value.trim())?+$("qty").value:0;
+  setErr("qty",qty<1?"ใส่จำนวนเป็นตัวเลขน้า":qty>left?`ตอนนี้เหลือ ${left} set น้า`:"");
   setErr("name",name?"":"ใส่ชื่อผู้รับก่อนน้า");
   setErr("phone",!phone?"ใส่เบอร์โทรก่อนน้า":/^0\d{8,9}$/.test(phone)?"":"เบอร์ต้องขึ้นต้นด้วย 0 และมี 9–10 หลัก");
   setErr("address",!address?"ใส่ที่อยู่จัดส่งก่อนน้า":/(^|\D)\d{5}(?!\d)/.test(address)?"":"อย่าลืมรหัสไปรษณีย์ 5 หลักน้า");
@@ -229,15 +236,15 @@ $("send").addEventListener("submit",async e=>{
   setErr("time",!time?"เลือกวันและเวลาตามสลิป":time>localNow()?"เวลาโอนยังมาไม่ถึง เช็กอีกทีน้า":"");
   setErr("slip",slip?"":"แนบรูปสลิปก่อนน้า");
   $("sendMsg").textContent="";
-  const bad=["q","name","phone","address","amount","time","slip"].find(k=>$(k+"Err").textContent);
+  const bad=["q","qty","name","phone","address","amount","time","slip"].find(k=>$(k+"Err").textContent);
   if(bad)return $(bad).focus();
   busy=true;$("go").disabled=true;$("go").textContent="กำลังส่ง รอแป๊บน้า…";
   try{
-    const j=await post({action:"gawsend",id,q,name,phone,address,amount:a,time:time.slice(0,16).replace("T"," "),slip:slip.split(",")[1]});
-    if(j.reason==="done"){setErr("q","account นี้ส่งข้อมูลไว้แล้ว ถ้าต้องแก้ไข ทักหาผู้จัดได้เลยค่ะ");return $("q").focus()}
-    if(j.reason==="full")end("ครบ 50 set พอดีเลยค่ะ","มีคนส่งข้อมูลครบก่อนแล้ว ถ้าโอนค่าส่งมาแล้ว เก็บสลิปไว้แล้วทักหาผู้จัดได้เลยนะคะ",{pair:true});
+    const j=await post({action:"gawsend",id,q,qty,name,phone,address,amount:a,time:time.slice(0,16).replace("T"," "),slip:slip.split(",")[1]});
+    if(j.reason==="full"&&j.left>0){left=j.left;$("left").textContent=`เหลืออีก ${left} set`;setErr("qty",`ตอนนี้เหลือ ${left} set น้า ถ้าโอนมาแล้วทักหาผู้จัดได้เลย`);return $("qty").focus()}
+    if(j.reason==="full")end("ครบ 100 set พอดีเลยค่ะ","มีคนส่งข้อมูลครบก่อนแล้ว ถ้าโอนค่าส่งมาแล้ว เก็บสลิปไว้แล้วทักหาผู้จัดได้เลยนะคะ",{pair:true});
     else if(!j.ok||j.id!==id)throw new Error(j.reason||"unconfirmed");
-    else end("ได้รับข้อมูลแล้ว ขอบคุณน้า",`@${q} · เลขลงทะเบียน ${id} แคปหน้านี้เก็บไว้ได้เลยค่ะ`,{pair:true});
+    else end("ได้รับข้อมูลแล้ว ขอบคุณน้า",`@${q} · ${qty} set · เลขลงทะเบียน ${id} แคปหน้านี้เก็บไว้ได้เลยค่ะ`,{pair:true});
     $("end").focus({preventScroll:true});$("end").scrollIntoView({block:"center"});
   }catch(err){$("sendMsg").textContent="ยังส่งไม่สำเร็จ ข้อมูลยังอยู่ครบ เช็กเน็ตแล้วกดส่งอีกครั้งได้เลย (ไม่ต้องโอนซ้ำนะ)"}
   finally{busy=false;$("go").disabled=false;$("go").textContent="ส่งข้อมูล"}
