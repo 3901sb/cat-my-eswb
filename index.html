@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#221d13">
 <meta property="og:title" content="cat my eswb ♥︎ giveaway">
 <meta property="og:description" content="giveaway for #3901UnderTheMistletoe · 100 set รอบส่งไปรษณีย์">
-<meta property="og:image" content="https://3901sb.github.io/cat-my-eswb/img/share.jpg">
+<meta property="og:image" content="https://3901sb.github.io/cat-my-eswb/img/share-2.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;600;700&family=Sriracha&family=Yesteryear&display=swap" rel="stylesheet">
 <style>
@@ -63,11 +63,9 @@ a:focus-visible{outline:3px solid var(--bow);outline-offset:3px}
 .drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .drop img{display:block;max-width:100%;max-height:260px}
 .end{text-align:center}
-.end img{display:block;width:min(420px,96%);height:auto;margin:0 auto 26px;animation:sway 3.4s ease-in-out infinite;transform-origin:50% 100%}
 .end .paper{margin:0}
 .end p{margin-top:8px}
 @keyframes fall{to{transform:translate(var(--x),calc(100vh + 40px))}}
-@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg) translateY(-6px)}}
 @media(min-width:480px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}.paper{padding:28px 32px 36px}}
 @media(min-width:900px){.wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:52px;align-items:start}.about{position:sticky;top:28px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.snow{display:none}}
@@ -75,7 +73,7 @@ a:focus-visible{outline:3px solid var(--bow);outline-offset:3px}
 </head>
 <body>
 <div class="snow" id="snow" aria-hidden="true"></div>
-<img class="poster" src="img/poster.webp" width="1600" height="1113" alt="ภาพวาด Seokbin บน postcard และตัวการ์ตูนน้องแมวสองตัว 19.12.26 sunset cafe">
+<img class="poster" src="img/poster-2.webp" width="1600" height="1113" alt="ภาพวาด Seokbin บน postcard 19.12.26 sunset cafe">
 <main class="wrap">
   <section class="about">
     <a class="tape" href="https://x.com/hashtag/3901UnderTheMistletoe" target="_blank" rel="noopener">giveaway for #3901UnderTheMistletoe</a>
@@ -148,7 +146,6 @@ a:focus-visible{outline:3px solid var(--bow);outline-offset:3px}
     </form>
 
     <section class="end" id="end" tabindex="-1" aria-live="polite">
-      <img id="pair" src="img/pair.webp" width="954" height="495" alt="" hidden>
       <div class="paper">
         <h2 id="endHead">กำลังเช็กจำนวนที่เหลือ…</h2>
         <p id="endTxt"></p>
@@ -178,16 +175,16 @@ $("no").textContent=BANK.no;$("owner").textContent=BANK.bank+" · "+BANK.owner;
 $("copy").onclick=async()=>{const c=$("copy");try{await navigator.clipboard.writeText(BANK.no.replace(/\D/g,""));c.textContent="คัดลอกแล้ว"}catch(e){c.textContent="กดค้างที่เลขแทนนะ"}setTimeout(()=>c.textContent="คัดลอกเลข",2000)};
 for(let i=0;i<18;i++){const f=document.createElement("i");f.style.cssText=`--l:${(i*37+5)%100}%;--s:${4+i%4*3}px;--d:${13+i%6*3}s;--w:${-i*2.3}s;--x:${(i%2?1:-1)*(20+i%5*12)}px`;$("snow").append(f)}
 
-function end(head,txt,{pair=false,again=false}={}){
+function end(head,txt,{again=false}={}){
   $("send").hidden=true;$("end").hidden=false;
-  $("endHead").textContent=head;$("endTxt").textContent=txt;$("pair").hidden=!pair;$("again").hidden=!again;
+  $("endHead").textContent=head;$("endTxt").textContent=txt;$("again").hidden=!again;
 }
 async function load(){
   end("กำลังเช็กจำนวนที่เหลือ…","");
   try{
     const j=await post({action:"gaw"});
     if(!j.ok||!Number.isInteger(j.left))throw new Error(j.reason);
-    if(j.left<1)return end("ครบ 100 set แล้วค่ะ","ขอบคุณทุกคนมากน้า ตอนนี้ปิดรับแล้ว ไม่ต้องโอนเพิ่มนะคะ",{pair:true});
+    if(j.left<1)return end("ครบ 100 set แล้วค่ะ","ขอบคุณทุกคนมากน้า ตอนนี้ปิดรับแล้ว ไม่ต้องโอนเพิ่มนะคะ");
     $("left").textContent=`เหลืออีก ${j.left} set`;left=j.left;
     $("time").max=localNow();$("end").hidden=true;$("send").hidden=false;
   }catch(e){end("ยังเช็กจำนวนไม่ได้","เช็กเน็ตแล้วลองอีกครั้งน้า อย่าเพิ่งโอนก่อนเห็นฟอร์มนะคะ",{again:true})}
@@ -242,9 +239,9 @@ $("send").addEventListener("submit",async e=>{
   try{
     const j=await post({action:"gawsend",id,q,qty,name,phone,address,amount:a,time:time.slice(0,16).replace("T"," "),slip:slip.split(",")[1]});
     if(j.reason==="full"&&j.left>0){left=j.left;$("left").textContent=`เหลืออีก ${left} set`;setErr("qty",`ตอนนี้เหลือ ${left} set น้า ถ้าโอนมาแล้วทักหาผู้จัดได้เลย`);return $("qty").focus()}
-    if(j.reason==="full")end("ครบ 100 set พอดีเลยค่ะ","มีคนส่งข้อมูลครบก่อนแล้ว ถ้าโอนค่าส่งมาแล้ว เก็บสลิปไว้แล้วทักหาผู้จัดได้เลยนะคะ",{pair:true});
+    if(j.reason==="full")end("ครบ 100 set พอดีเลยค่ะ","มีคนส่งข้อมูลครบก่อนแล้ว ถ้าโอนค่าส่งมาแล้ว เก็บสลิปไว้แล้วทักหาผู้จัดได้เลยนะคะ");
     else if(!j.ok||j.id!==id)throw new Error(j.reason||"unconfirmed");
-    else end("ได้รับข้อมูลแล้ว ขอบคุณน้า",`@${q} · ${qty} set · เลขลงทะเบียน ${id} แคปหน้านี้เก็บไว้ได้เลยค่ะ`,{pair:true});
+    else end("ได้รับข้อมูลแล้ว ขอบคุณน้า",`@${q} · ${qty} set · เลขลงทะเบียน ${id} แคปหน้านี้เก็บไว้ได้เลยค่ะ`);
     $("end").focus({preventScroll:true});$("end").scrollIntoView({block:"center"});
   }catch(err){$("sendMsg").textContent="ยังส่งไม่สำเร็จ ข้อมูลยังอยู่ครบ เช็กเน็ตแล้วกดส่งอีกครั้งได้เลย (ไม่ต้องโอนซ้ำนะ)"}
   finally{busy=false;$("go").disabled=false;$("go").textContent="ส่งข้อมูล"}
